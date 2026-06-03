@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIZANAS</title>
+  <style>
+    :root {
+      --primary: #3ecaf8;
+      --accent: #1f7ae0;
+      --accent-2: #0ea5e9;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #243447;
+      --muted: #6b7280;
+      --border: #dbe3ee;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg, #f106d9 20%, var(--bg) 100%);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      color: black;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+    }
+
+    .hint {
+      color: black;
+      margin: 6px 0 0;
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(219,227,238,0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      color: var(--accent);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(5, 75, 154, 0.12);
+    }
+
+    button {
+      border: 0;
+      border-radius: 40px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .06s ease, background-color .2s ease, opacity .2s ease;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #ab15dd; }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #f50585; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 8px;
+      width: auto;
+    }
+
+    .btn-ghost:hover { background: rgba(220,38,38,.08); }
+
+    .list-container {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbfcfe;
+      overflow: auto;
+      max-height: 190px;
+      padding: 8px;
+      flex: 1;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 10px;
+      font-size: 0.95rem;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #eef2f7;
+      margin-bottom: 8px;
+    }
+
+    .item-meta { display: flex; flex-direction: column; gap: 2px; }
+    .item-title { font-weight: 700; }
+    .item-sub { color: var(--muted); font-size: .88rem; }
+    .item-amount { font-weight: 800; color: var(--success); white-space: nowrap; }
+
+    .subtotal {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .subtotal span:last-child { color: var(--primary); }
+
+    .total-general-box {
+      background: linear-gradient(135deg, var(--primary), #0f172a);
+      color: #ae1717;
+      padding: 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .total-general-box span { color: #f8f6f7; font-size: 1.7rem; }
+
+    .actions { display: flex; justify-content: center; margin-top: 18px; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #111827;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all .25s ease;
+      max-width: min(92vw, 320px);
+      font-size: .95rem;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      body { padding: 14px; }
+      .item-row { grid-template-columns: 1fr; }
+      .item-amount { justify-self: start; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Sistema de Control de Caja e Ingresos</h1>
+        <p class="hint">Registra transferencias, punto de venta y efectivo con subtotales automáticos y guardado local, facilitamos su estilo de vida para 
+          priorizar si desempeño en nuestra empresa.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="t-transferencias">
+        <h2 id="t-transferencias">- Pago Movil </h2>
+        <div class="form-group">
+          <label for="ref-num">Últimos 4 números de ref.</label>
+          <input type="text" id="ref-num" placeholder="Ej. 4589" maxlength="4" inputmode="numeric" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="ref-monto">Monto</label>
+          <input type="number" id="ref-monto" placeholder="0.00" step="0.01" min="0" inputmode="decimal" />
+        </div>
+        <button class="btn-primary" data-action="add" data-section="transferencias" data-detalle="ref-num" data-monto="ref-monto">Agregar pago</button>
+        <div class="list-container" id="lista-referencias"></div>
+        <div class="subtotal"><span>Subtotal PM:</span><span id="subtotal-ref">0.00</span></div>
+        <button class="btn-primary" id="btn-copiar-transferencias">
+          descargar registro
+        </button>
+      </section>
+
+      <section class="card" aria-labelledby="t-punto">
+        <h2 id="t-punto">- Punto de Venta</h2>
+        <div class="form-group">
+          <label for="punto-operacion">N° de operación / lote</label>
+          <input type="text" id="punto-operacion" placeholder="Ej. 0123" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="punto-monto">Monto</label>
+          <input type="number" id="punto-monto" placeholder="0.00" step="0.01" min="0" inputmode="decimal" />
+        </div>
+        <button class="btn-primary" data-action="add" data-section="punto" data-detalle="punto-operacion" data-monto="punto-monto">Agregar pago punto</button>
+        <div class="list-container" id="lista-punto"></div>
+        <div class="subtotal"><span>Subtotal Punto:</span><span id="subtotal-punto">0.00</span></div>
+      </section>
+
+      <section class="card" aria-labelledby="t-efectivo">
+        <h2 id="t-efectivo">- Efectivo en Caja</h2>
+        <div class="form-group">
+          <label for="efectivo-detalle">Detalle Bs/Dolar</label>
+          <input type="text" id="efectivo-detalle" placeholder="Ej. Venta 1 o Billete 50" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="efectivo-monto">Monto</label>
+          <input type="number" id="efectivo-monto" placeholder="0.00" step="0.01" min="0" inputmode="decimal" />
+        </div>
+        <button class="btn-primary" data-action="add" data-section="efectivo" data-detalle="efectivo-detalle" data-monto="efectivo-monto">Agregar pago efectivo</button>
+        <div class="list-container" id="lista-efectivo"></div>
+        <div class="subtotal"><span>Subtotal Efectivo:</span><span id="subtotal-efectivo">0.00</span></div>
+      </section>
+    </div>
+
+    <div class="total-general-box">
+      <span>TOTAL GENERAL</span>
+      <span id="total-general">0.00</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn-danger" id="btn-clear">Limpiar todo para nuevo turno</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      transferencias: 'caja_trans',
+      punto: 'caja_punto',
+      efectivo: 'caja_efec'
+    };
+
+    const state = {
+      transferencias: load('transferencias'),
+      punto: load('punto'),
+      efectivo: load('efectivo')
+    };
+
+    const els = {
+      lista: {
+        transferencias: document.getElementById('lista-referencias'),
+        punto: document.getElementById('lista-punto'),
+        efectivo: document.getElementById('lista-efectivo')
+      },
+      subtotal: {
+        transferencias: document.getElementById('subtotal-ref'),
+        punto: document.getElementById('subtotal-punto'),
+        efectivo: document.getElementById('subtotal-efectivo')
+      },
+      total: document.getElementById('total-general'),
+      toast: document.getElementById('toast')
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      document.querySelectorAll('[data-action="add"]').forEach(btn => btn.addEventListener('click', onAddClick));
+      document.getElementById('btn-clear').addEventListener('click', clearAll);
+    });
+
+    function load(section) {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS[section])) || []; }
+      catch { return []; }
+    }
+
+    function save(section) {
+      localStorage.setItem(STORAGE_KEYS[section], JSON.stringify(state[section]));
+    }
+
+    function money(n) {
+      return new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+    }
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove('show'), 1800);
+    }
+
+    function onAddClick(e) {
+      const { section, detalle, monto } = e.currentTarget.dataset;
+      addPayment(section, detalle, monto);
+    }
+
+    function addPayment(section, detalleId, montoId) {
+      const detalleInput = document.getElementById(detalleId);
+      const montoInput = document.getElementById(montoId);
+      const detalle = detalleInput.value.trim() || 'S/D';
+      const monto = Number.parseFloat(montoInput.value);
+
+      if (!Number.isFinite(monto) || monto <= 0) {
+        showToast('Ingresa un monto válido mayor a 0.');
+        montoInput.focus();
+        return;
+      }
+
+      state[section].push({
+        detalle,
+        monto,
+        id: crypto.randomUUID?.() ?? String(Date.now() + Math.random())
+      });
+
+      save(section);
+      detalleInput.value = '';
+      montoInput.value = '';
+      detalleInput.focus();
+      renderAll();
+      showToast('Pago agregado correctamente.');
+    }
+
+    function removePayment(section, id) {
+      state[section] = state[section].filter(item => item.id !== id);
+      save(section);
+      renderAll();
+    }
+
+    function renderSection(section, metaLabel) {
+      const list = els.lista[section];
+      const data = state[section];
+      const subtotal = data.reduce((acc, item) => acc + item.monto, 0);
+
+      if (!data.length) {
+        list.innerHTML = '<div class="empty-state">Sin registros aún.</div>';
+      } else {
+        list.innerHTML = data.map(item => `
+          <div class="item-row">
+            <div class="item-meta">
+              <span class="item-title">${metaLabel}: <strong>${escapeHtml(item.detalle)}</strong></span>
+              <span class="item-sub">Registro guardado localmente</span>
+            </div>
+            <div class="item-amount">$ ${money(item.monto)}</div>
+            <button class="btn-ghost" title="Eliminar" aria-label="Eliminar" onclick="window.removePayment('${section}','${item.id}')">✕</button>
+          </div>
+        `).join('');
+      }
+
+      els.subtotal[section].textContent = money(subtotal);
+      return subtotal;
+    }
+
+    function renderAll() {
+      const total = [
+        renderSection('transferencias', 'Ref'),
+        renderSection('punto', 'Op'),
+        renderSection('efectivo', 'Detalle')
+      ].reduce((a, b) => a + b, 0);
+
+      els.total.textContent = money(total);
+    }
+
+    function clearAll() {
+      if (!confirm('¿Deseas vaciar todos los registros de la caja?')) return;
+      Object.keys(state).forEach(k => state[k] = []);
+      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+      renderAll();
+      showToast('Caja reiniciada.');
+    }
+
+  function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+     }
+
+ window.removePayment = removePayment;
+  </script>
+  
+  <script>
+    async function copiarRegistroTransferencias() {
+    if (!datosCaja.tranferencias.Length) {
+        alert ("No hay registros de pagos para mostrar.");
+        return;
+    }
+}
+  </script>
+
+</body>
+</html>
